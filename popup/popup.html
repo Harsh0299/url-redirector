@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Redirect Helper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>URL Redirect</h1>
+    </header>
+
+    <section class="current-url-section">
+      <label class="section-label">Current URL</label>
+      <div class="current-url" id="currentUrl">Loading...</div>
+    </section>
+
+    <!-- Captured URL Section (shown when a redirect URL is captured) -->
+    <section class="captured-url-section hidden" id="capturedSection">
+      <div class="section-header">
+        <label class="section-label">Captured Redirect URL</label>
+        <button class="btn-icon" id="clearCaptured" title="Clear">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="captured-card">
+        <div class="captured-info">
+          <div class="captured-mapping-name" id="capturedMappingName"></div>
+          <div class="captured-path">
+            <span class="label">Path:</span>
+            <span id="capturedPath"></span>
+          </div>
+          <div class="captured-query-params" id="capturedQueryParamsSection">
+            <span class="label">Query Params:</span>
+            <div class="query-params-list" id="capturedQueryParams"></div>
+          </div>
+          <div class="captured-time" id="capturedTime"></div>
+        </div>
+        <div class="redirect-preview">
+          <span class="label">Will redirect to:</span>
+          <div class="redirect-url" id="redirectPreview"></div>
+        </div>
+        <button class="btn btn-primary btn-redirect-captured" id="redirectCaptured" title="Click to redirect in same tab, Ctrl+Click for new tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          Redirect (Ctrl+Click: New Tab)
+        </button>
+      </div>
+    </section>
+
+    <section class="mappings-section">
+      <div class="section-header">
+        <label class="section-label">Redirect Options</label>
+        <button class="btn-icon" id="toggleSettings" title="Settings">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="mappings-list" id="mappingsList">
+        <!-- Mappings will be rendered here -->
+      </div>
+      <div class="empty-state" id="emptyState">
+        <p>No redirect mappings configured.</p>
+        <button class="btn btn-primary" id="addFirstMapping">Add Your First Mapping</button>
+      </div>
+    </section>
+
+    <!-- Settings Panel (hidden by default) -->
+    <section class="settings-panel" id="settingsPanel">
+      <div class="section-header">
+        <label class="section-label">Manage Mappings</label>
+        <button class="btn-icon" id="closeSettings" title="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="settings-mappings-list" id="settingsMappingsList">
+        <!-- Editable mappings will be rendered here -->
+      </div>
+      
+      <button class="btn btn-secondary btn-full" id="addMapping">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add New Mapping
+      </button>
+    </section>
+
+    <!-- Add/Edit Mapping Form (hidden by default) -->
+    <section class="mapping-form" id="mappingForm">
+      <div class="section-header">
+        <label class="section-label" id="formTitle">Add Mapping</label>
+        <button class="btn-icon" id="closeForm" title="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <form id="mappingFormElement">
+        <input type="hidden" id="mappingId">
+        
+        <div class="form-group">
+          <label for="mappingName">Name</label>
+          <input type="text" id="mappingName" placeholder="e.g., Prod to Local" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="sourceUrl">Source Domain</label>
+          <input type="text" id="sourceUrl" placeholder="e.g., my-project.com" required>
+          <span class="hint">Domain to match (without protocol)</span>
+        </div>
+        
+        <div class="form-group">
+          <label for="targetUrl">Target URL</label>
+          <input type="text" id="targetUrl" placeholder="e.g., localhost:3000" required>
+          <span class="hint">Redirect destination (without protocol)</span>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelForm">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
