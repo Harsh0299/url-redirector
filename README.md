@@ -19,7 +19,7 @@ A Chrome extension that helps developers quickly redirect from production/stagin
 2. Open Chrome and navigate to `chrome://extensions/`
 3. Enable "Developer mode" using the toggle in the top right corner
 4. Click "Load unpacked"
-5. Select the `chrome-extension-unicon` folder
+5. Select the `url-redirector-extension` folder
 6. The extension icon should appear in your browser toolbar
 
 ## Usage
@@ -111,7 +111,7 @@ The extension requires the following permissions:
 ### Project Structure
 
 ```
-chrome-extension-unicon/
+url-redirector-extension/
 ├── manifest.json          # Extension configuration
 ├── background.js          # Service worker
 ├── popup/
